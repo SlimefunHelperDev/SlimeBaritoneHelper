@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -24,7 +25,7 @@ jobs:
       - name: Build plugin
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon build
+          ./gradlew --no-daemon build --stacktrace
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
