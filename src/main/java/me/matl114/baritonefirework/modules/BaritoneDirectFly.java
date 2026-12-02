@@ -3,6 +3,8 @@ package me.matl114.baritonefirework.modules;
 import baritone.api.utils.Rotation;
 import baritone.api.utils.RotationUtils;
 import baritone.process.elytra.ElytraBehavior;
+import me.matl114.baritonefirework.mixin.ElytraBehaviorAccessor;
+import me.matl114.baritonefirework.mixin.PathManagerAccessor;
 import me.matl114.baritonefirework.BaritoneFireworkPlugin;
 import me.matl114.baritonefirework.state.DirectFlightPlan;
 import me.matl114.baritonefirework.utils.DirectFlightRaycast;
@@ -175,15 +177,16 @@ public final class BaritoneDirectFly extends BaseModule {
             return;
         }
 
-        var pathManager = behavior.pathManager;
-        var path = pathManager.getPath();
+        var pathManager = (PathManagerAccessor) (Object)
+                ((ElytraBehaviorAccessor) (Object) behavior).slimefunhelper$getPathManager();
+        var path = pathManager.slimefunhelper$getPath();
         if (path.isEmpty()) {
             selectedWaypoint = null;
             return;
         }
 
-        int firstWaypoint = Math.min(Math.max(pathManager.getNear() + 1, 0), path.size() - 1);
-        int lastWaypoint = Math.min(path.size() - 1, pathManager.getNear() + 20);
+        int firstWaypoint = Math.min(Math.max(pathManager.slimefunhelper$getNear() + 1, 0), path.size() - 1);
+        int lastWaypoint = Math.min(path.size() - 1, pathManager.slimefunhelper$getNear() + 20);
         Vec3d start = mc.player.getPos();
         for (int index = lastWaypoint; index >= firstWaypoint; index--) {
             Vec3d candidate = Vec3d.ofCenter(path.get(index));

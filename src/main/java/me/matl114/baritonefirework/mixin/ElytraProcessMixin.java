@@ -53,19 +53,21 @@ public abstract class ElytraProcessMixin {
             return;
         }
 
-        ElytraBehaviorAccessor access = (ElytraBehaviorAccessor) behavior;
-        synchronized (access.slimefunhelper$getPathfinderContext().cullingLock) {
+        ElytraBehaviorAccessor access = (ElytraBehaviorAccessor) (Object) behavior;
+        synchronized (((NetherPathfinderContextAccessor) (Object) access.slimefunhelper$getPathfinderContext())
+                .slimefunhelper$getCullingLock()) {
             var pathManager = access.slimefunhelper$getPathManager();
-            var path = pathManager.getPath();
+            var managerAccess = (PathManagerAccessor) (Object) pathManager;
+            var path = managerAccess.slimefunhelper$getPath();
             if (path.isEmpty()) {
                 BaritoneDirectFly.clearPathTarget();
             } else if (access.slimefunhelper$getDestination() == null) {
-                pathManager.clear();
+                managerAccess.slimefunhelper$clear();
                 BaritoneDirectFly.clearPathTarget();
             } else {
                 access.slimefunhelper$setBlockStateInterface(
                         new baritone.utils.BlockStateInterface(access.slimefunhelper$getPlayerContext()));
-                pathManager.tick();
+                managerAccess.slimefunhelper$tick();
                 BaritoneDirectFly.updatePathTarget(behavior);
             }
         }
