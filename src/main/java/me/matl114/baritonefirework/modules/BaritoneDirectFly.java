@@ -14,6 +14,7 @@ import me.matl114.events.impl.EventContainer;
 import me.matl114.hacks.api.BaseModule;
 import me.matl114.hacks.api.ModulePath;
 import me.matl114.hacks.modules.move.ElytraExtra;
+import me.matl114.hacks.modules.move.FireworkExtra;
 import me.matl114.hacks.modules.move.MovExtra;
 import me.matl114.hacks.utils.move.ElytraMotion;
 import me.matl114.hacks.utils.move.FlightVelocity;
@@ -95,6 +96,7 @@ public final class BaritoneDirectFly extends BaseModule {
         BaritoneDirectFly module = INSTANCE;
         MinecraftClient mc = MinecraftClient.getInstance();
         ElytraExtra extra = ElytraExtra.INSTANCE;
+        FireworkExtra firework = FireworkExtra.INSTANCE;
         target = selectedWaypoint;
         if (module == null
                 || !module.enable.get()
@@ -103,8 +105,9 @@ public final class BaritoneDirectFly extends BaseModule {
                 || !mc.player.isFallFlying()
                 || mc.world == null
                 || extra == null
-                || !extra.rocketBoost.get()
-                || extra.rocketBoostSpeed.get() <= 0.0D
+                || firework == null
+                || !firework.rocketBoost.get()
+                || firework.rocketBoostSpeed.get() <= 0.0D
                 || !extra.canFireworkControlMotion()) {
             return null;
         }
@@ -131,6 +134,7 @@ public final class BaritoneDirectFly extends BaseModule {
         BaritoneDirectFly module = INSTANCE;
         MinecraftClient mc = MinecraftClient.getInstance();
         ElytraExtra extra = ElytraExtra.INSTANCE;
+        FireworkExtra firework = FireworkExtra.INSTANCE;
         if (module == null
                 || !module.enable.get()
                 || mc.player == null
@@ -138,16 +142,15 @@ public final class BaritoneDirectFly extends BaseModule {
                 || extra == null
                 || new Vec3d(mc.player.getX(), mc.player.getY(), mc.player.getZ())
                         .squaredDistanceTo(plan.start()) > 1.0D
-                || !extra.rocketBoost.get()
-                || extra.rocketBoostSpeed.get() <= 0.0D
+                || firework == null
+                || !firework.rocketBoost.get()
+                || firework.rocketBoostSpeed.get() <= 0.0D
                 || !extra.canFireworkControlMotion()) {
             return false;
         }
 
-        ElytraExtra.Al algorithm = extra.rocketBoostUseRescale.get() && extra.autoRescale.get()
-                ? extra.autoRescaleAl.get()
-                : null;
-        double speed = extra.rocketBoostSpeed.get();
+        ElytraExtra.Al algorithm = firework.fireworkBoostAl.get();
+        double speed = firework.rocketBoostSpeed.get();
         extra.submitFireworkMotion(new ElytraMotion(
                 algorithm, plan.rotation().getPitch(), plan.rotation().getYaw(), speed, speed));
         return true;

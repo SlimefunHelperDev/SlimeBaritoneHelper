@@ -13,6 +13,8 @@ import me.matl114.baritonefirework.modules.BaritoneDirectFly;
 import me.matl114.baritonefirework.state.DirectFlightPlan;
 import me.matl114.baritonefirework.state.BaritoneSimulationState;
 import me.matl114.hacks.modules.move.ElytraExtra;
+import me.matl114.hacks.modules.move.FireworkExtra;
+import me.matl114.hacks.utils.config.WrapEnum;
 import me.matl114.hacks.modules.move.PlayerStateManager;
 import me.matl114.hacks.modules.survival.BaritoneFix;
 import me.matl114.hacks.utils.move.ElytraOptimizeUtils;
@@ -132,15 +134,26 @@ public abstract class ElytraBehaviorMixin {
         }
 
         ElytraExtra extra = ElytraExtra.INSTANCE;
+        FireworkExtra firework = FireworkExtra.INSTANCE;
+        BaritoneFix baritoneFix = BaritoneFix.INSTANCE;
         var player = MinecraftClient.getInstance().player;
         if (BaritoneFirework.INSTANCE == null
                 || !BaritoneFirework.INSTANCE.isActive()
                 || extra == null
-                || !extra.rocketBoost.get()
-                || !BaritoneFix.INSTANCE.baritoneUseRocketBoost.get()
-                || extra.rocketBoostSpeed.get() <= 0.0D
+                || firework == null
+                || baritoneFix == null
+                || !firework.rocketBoost.get()
+                || !baritoneFix.baritoneUseRocketBoost.get()
+                || firework.rocketBoostSpeed.get() <= 0.0D
                 || player == null
                 || !extra.canFireworkControlMotion()) {
+            return original.call(motion, vanillaX, vanillaY, vanillaZ);
+        }
+
+        ElytraExtra.Al algorithm = baritoneFix.baritoneUseRocketBoostMode.get().asOptional()
+                .map(WrapEnum::get)
+                .orElse(ElytraExtra.Al.VANILLA);
+        if (algorithm == ElytraExtra.Al.VANILLA) {
             return original.call(motion, vanillaX, vanillaY, vanillaZ);
         }
 
@@ -148,16 +161,8 @@ public abstract class ElytraBehaviorMixin {
         if (rotation == null) {
             rotation = new Rotation(player.getYaw(), player.getPitch());
         }
-        double speed = extra.rocketBoostSpeed.get();
-        Vec3d target = RotationUtils.calcLookDirectionFromRotation(rotation).normalize().multiply(1.7D);
-        if (!extra.rocketBoostUseRescale.get()) {
-            Vec3d speedTarget = target.normalize().multiply(speed);
-            return motion.length() < speed ? speedTarget : motion;
-        }
-
-        if (!extra.autoRescale.get()) {
-            return target.normalize().multiply(speed);
-        }
+        double speed = firework.rocketBoostSpeed.get();
+        Vec3d target = RotationUtils.calcLookDirectionFromRotation(rotation).normalize().multiply(speed);
 
         BaritoneSimulationState state = slimefunhelper$state.get();
         PlayerStateManager manager = PlayerStateManager.INSTANCE;
@@ -169,9 +174,8 @@ public abstract class ElytraBehaviorMixin {
         manager.lastPitch = previousRotation.getPitch();
         manager.lastYaw = previousRotation.getYaw();
         try {
-            Vec3d rescaled = ElytraOptimizeUtils.simulateAxisLimitSpeed(
-                    extra.autoRescaleAl.get(), target, rotation.getPitch(), rotation.getYaw());
-            return rescaled;
+            return ElytraOptimizeUtils.simulateAxisLimitSpeed(
+                    algorithm, target, rotation.getPitch(), rotation.getYaw());
         } finally {
             manager.lastKnownClientVelocity = savedVelocity;
             manager.lastPitch = savedPitch;
