@@ -15,7 +15,31 @@ loom {
     }
 }
 
-version = project.mod_version
+// Version: the Git tag being built (without the leading "v"), otherwise the short commit hash
+def gitOutput = { List<String> gitArgs ->
+    def result = providers.exec {
+        workingDir = projectDir
+        commandLine(['git'] + gitArgs)
+        ignoreExitValue = true
+    }
+    return result.result.get().exitValue == 0 ? result.standardOutput.asText.get().trim() : ''
+}
+
+def resolveVersion = {
+    def tag = System.getenv('GITHUB_REF_TYPE') == 'tag'
+            ? System.getenv('GITHUB_REF_NAME')
+            : gitOutput(['describe', '--tags', '--exact-match', '--match', 'v*', 'HEAD'])
+    if (tag) {
+        return tag.replaceFirst(/^v/, '')
+    }
+    def commit = gitOutput(['rev-parse', '--short=7', 'HEAD'])
+    if (!commit) {
+        throw new GradleException('Cannot determine the version: no Git tag or commit found')
+    }
+    return commit
+}
+
+version = resolveVersion()
 group = project.maven_group
 
 base {
